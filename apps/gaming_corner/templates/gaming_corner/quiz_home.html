@@ -1,0 +1,70 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Gaming Corner - Messi Fan Site{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>🎮 Gaming Corner</h1>
+        <p>Test your Messi knowledge and compete with fans worldwide!</p>
+    </div>
+
+    <section class="quizzes-section">
+        <h2>Available Quizzes</h2>
+        <div class="quiz-grid">
+            {% for quiz in quizzes %}
+            <div class="quiz-card">
+                <div class="quiz-difficulty difficulty-{{ quiz.difficulty }}">
+                    {{ quiz.get_difficulty_display }}
+                </div>
+                <h3>{{ quiz.title }}</h3>
+                <p>{{ quiz.description }}</p>
+                <div class="quiz-meta">
+                    <span>{{ quiz.questions.count }} Questions</span>
+                </div>
+                <a href="{% url 'gaming_corner:quiz_detail' quiz.pk %}" class="btn-primary">Start Quiz</a>
+            </div>
+            {% empty %}
+            <p class="no-content">No quizzes available yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="leaderboard-preview">
+        <h2>🏆 Top Players</h2>
+        <div class="leaderboard-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Player</th>
+                        <th>Points</th>
+                        <th>Quizzes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in leaderboard %}
+                    <tr class="{% if forloop.counter <= 3 %}top-rank rank-{{ forloop.counter }}{% endif %}">
+                        <td class="rank">
+                            {% if forloop.counter == 1 %}🥇
+                            {% elif forloop.counter == 2 %}🥈
+                            {% elif forloop.counter == 3 %}🥉
+                            {% else %}{{ forloop.counter }}
+                            {% endif %}
+                        </td>
+                        <td class="player-name">{{ entry.player_name }}</td>
+                        <td class="points">{{ entry.total_points }}</td>
+                        <td>{{ entry.quizzes_completed }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="no-content">No scores yet. Be the first!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <a href="{% url 'gaming_corner:leaderboard' %}" class="btn-secondary">View Full Leaderboard</a>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,1117 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Fan Memories - Messi Fan Site{% endblock %}
+
+{% block content %}
+<div class="memories-container">
+    <!-- Header Section -->
+    <div class="memories-header">
+        <h1>📖 Fan Memories</h1>
+        <p class="subtitle">Share your most cherished moments, unforgettable goals, and personal stories about Lionel Messi</p>
+        
+        <!-- Add Memory Button -->
+        {% if user.is_authenticated %}
+        <div class="add-memory-section">
+            <button class="btn btn-primary" onclick="toggleMemoryForm()">
+                <i class="fas fa-plus"></i> Share Your Memory
+            </button>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Memory Form (Initially Hidden) -->
+    {% if user.is_authenticated %}
+    <div id="memoryForm" class="memory-form-container" style="display: none;">
+        <h3>Share Your Messi Memory</h3>
+        <form method="post" enctype="multipart/form-data" class="memory-form">
+            {% csrf_token %}
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_title">Memory Title:</label>
+                    <input type="text" name="title" id="id_title" class="form-control" 
+                           placeholder="e.g., When Messi scored that incredible goal..." required>
+                </div>
+                <div class="form-group">
+                    <label for="id_memory_date">When was this memory?</label>
+                    <input type="date" name="memory_date" id="id_memory_date" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="id_content">Your Memory:</label>
+                <textarea name="content" id="id_content" class="form-control" rows="6" 
+                          placeholder="Describe your memory in detail. Where were you? How did you feel? What made this moment special?" required></textarea>
+                <div class="character-count">
+                    <span id="charCount">0</span> characters
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="id_category">Memory Category:</label>
+                    <select name="category" id="id_category" class="form-control">
+                        <option value="GOAL">Unforgettable Goal</option>
+                        <option value="MATCH">Memorable Match</option>
+                        <option value="TROPHY">Trophy Celebration</option>
+                        <option value="PERSONAL">Personal Moment</option>
+                        <option value="MEETING">Meeting Messi</option>
+                        <option value="INSPIRATION">Inspirational Moment</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="id_importance">How important is this memory to you?</label>
+                    <select name="importance" id="id_importance" class="form-control">
+                        <option value="LOW">Nice Memory</option>
+                        <option value="MEDIUM">Special Moment</option>
+                        <option value="HIGH">Unforgettable</option>
+                        <option value="LIFE_CHANGING">Life-Changing</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="id_tags">Tags (comma separated):</label>
+                <input type="text" name="tags" id="id_tags" class="form-control" 
+                       placeholder="e.g., World Cup, Barcelona, free kick, 2022">
+                <small class="form-text">Add relevant tags to help others find your memory</small>
+            </div>
+
+            <div class="form-group">
+                <label for="id_image">Add a photo (optional):</label>
+                <input type="file" name="image" id="id_image" class="form-control" accept="image/*">
+                <small class="form-text">Share a photo related to your memory</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Share Memory</button>
+                <button type="button" class="btn btn-secondary" onclick="toggleMemoryForm()">Cancel</button>
+            </div>
+        </form>
+    </div>
+    {% else %}
+   
+    {% endif %}
+
+    <!-- Memories Filters -->
+    <div class="memories-filters">
+        <div class="filter-section">
+            <h4>Filter Memories</h4>
+            <form method="get" class="filter-form">
+                <div class="filter-grid">
+                    <div class="filter-group">
+                        <label for="category">Category:</label>
+                        <select name="category" id="category" onchange="this.form.submit()">
+                            <option value="">All Categories</option>
+                            <option value="GOAL" {% if request.GET.category == 'GOAL' %}selected{% endif %}>Unforgettable Goals</option>
+                            <option value="MATCH" {% if request.GET.category == 'MATCH' %}selected{% endif %}>Memorable Matches</option>
+                            <option value="TROPHY" {% if request.GET.category == 'TROPHY' %}selected{% endif %}>Trophy Celebrations</option>
+                            <option value="PERSONAL" {% if request.GET.category == 'PERSONAL' %}selected{% endif %}>Personal Moments</option>
+                            <option value="MEETING" {% if request.GET.category == 'MEETING' %}selected{% endif %}>Meeting Messi</option>
+                            <option value="INSPIRATION" {% if request.GET.category == 'INSPIRATION' %}selected{% endif %}>Inspirational Moments</option>
+                            <option value="OTHER" {% if request.GET.category == 'OTHER' %}selected{% endif %}>Other Memories</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="importance">Importance:</label>
+                        <select name="importance" id="importance" onchange="this.form.submit()">
+                            <option value="">All Memories</option>
+                            <option value="LIFE_CHANGING" {% if request.GET.importance == 'LIFE_CHANGING' %}selected{% endif %}>Life-Changing</option>
+                            <option value="HIGH" {% if request.GET.importance == 'HIGH' %}selected{% endif %}>Unforgettable</option>
+                            <option value="MEDIUM" {% if request.GET.importance == 'MEDIUM' %}selected{% endif %}>Special Moments</option>
+                            <option value="LOW" {% if request.GET.importance == 'LOW' %}selected{% endif %}>Nice Memories</option>
+                        </select>
+                    </div>
+                    
+                    <div class="filter-group">
+                        <label for="sort">Sort by:</label>
+                        <select name="sort" id="sort" onchange="this.form.submit()">
+                            <option value="newest" {% if request.GET.sort == 'newest' %}selected{% endif %}>Newest First</option>
+                            <option value="oldest" {% if request.GET.sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                            <option value="most_liked" {% if request.GET.sort == 'most_liked' %}selected{% endif %}>Most Liked</option>
+                            <option value="most_commented" {% if request.GET.sort == 'most_commented' %}selected{% endif %}>Most Comments</option>
+                            <option value="important" {% if request.GET.sort == 'important' %}selected{% endif %}>Most Important</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="search-group">
+                    <input type="text" name="search" placeholder="Search memories..." value="{{ request.GET.search }}" class="search-input">
+                    <button type="submit" class="search-btn">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Memories Statistics -->
+    <div class="memories-stats">
+        <div class="stat-card">
+            <div class="stat-icon">📖</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_memories }}</div>
+                <div class="stat-label">Memories Shared</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ life_changing_count }}</div>
+                <div class="stat-label">Life-Changing</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ unique_authors }}</div>
+                <div class="stat-label">Fans Participating</div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-content">
+                <div class="stat-number">{{ total_comments }}</div>
+                <div class="stat-label">Comments</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Memories -->
+    {% if featured_memories %}
+    <section class="featured-memories">
+        <h2 class="section-title">Featured Memories</h2>
+        <div class="featured-grid">
+            {% for memory in featured_memories %}
+            <div class="featured-memory-card">
+                {% if memory.image %}
+                <div class="memory-image">
+                    <img src="{{ memory.image.url }}" alt="{{ memory.title }}" loading="lazy">
+                    <div class="featured-badge">Featured</div>
+                </div>
+                {% endif %}
+                <div class="memory-content">
+                    <div class="memory-meta">
+                        <span class="memory-category {{ memory.category|lower }}">{{ memory.get_category_display }}</span>
+                        <span class="memory-importance {{ memory.importance|lower }}">{{ memory.get_importance_display }}</span>
+                    </div>
+                    <h3 class="memory-title">{{ memory.title }}</h3>
+                    <p class="memory-excerpt">{{ memory.content|truncatewords:30 }}</p>
+                    <div class="memory-footer">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {% if memory.author.profile.avatar %}
+                                    <img src="{{ memory.author.profile.avatar.url }}" alt="{{ memory.author.username }}">
+                                {% else %}
+                                    <div class="default-avatar">{{ memory.author.username|first|upper }}</div>
+                                {% endif %}
+                            </div>
+                            <span class="username">{{ memory.author.username }}</span>
+                        </div>
+                        <div class="memory-stats">
+                            <span class="memory-date">{{ memory.created_at|timesince }} ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- All Memories List -->
+    <div class="memories-list">
+        {% if memories %}
+            <div class="memories-grid">
+                {% for memory in memories %}
+                <div class="memory-card" data-category="{{ memory.category }}" data-importance="{{ memory.importance }}">
+                    <!-- Memory Header -->
+                    <div class="memory-header">
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {% if memory.author.profile.avatar %}
+                                    <img src="{{ memory.author.profile.avatar.url }}" alt="{{ memory.author.username }}">
+                                {% else %}
+                                    <div class="default-avatar">{{ memory.author.username|first|upper }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="user-details">
+                                <strong class="username">{{ memory.author.username }}</strong>
+                                <span class="memory-date">{{ memory.created_at|timesince }} ago</span>
+                            </div>
+                        </div>
+                        <div class="memory-meta">
+                            <span class="memory-category {{ memory.category|lower }}">{{ memory.get_category_display }}</span>
+                            <span class="memory-importance {{ memory.importance|lower }}">
+                                <i class="fas fa-star"></i> {{ memory.get_importance_display }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Memory Content -->
+                    <div class="memory-content">
+                        {% if memory.image %}
+                        <div class="memory-image">
+                            <img src="{{ memory.image.url }}" alt="{{ memory.title }}" loading="lazy" onclick="openImageModal(this)">
+                        </div>
+                        {% endif %}
+                        
+                        <h3 class="memory-title">{{ memory.title }}</h3>
+                        
+                        {% if memory.memory_date %}
+                        <div class="memory-event-date">
+                            <i class="fas fa-calendar"></i>
+                            Memory from {{ memory.memory_date|date:"F j, Y" }}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="memory-text">
+                            {{ memory.content|linebreaksbr }}
+                        </div>
+                        
+                        {% if memory.tags %}
+                        <div class="memory-tags">
+                            {% for tag in memory.get_tags_list %}
+                            <span class="tag">{{ tag }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Memory Footer -->
+                    <div class="memory-footer">
+                        <div class="memory-actions">
+                            <button class="action-btn like-btn" data-memory-id="{{ memory.id }}">
+                                <i class="fas fa-heart"></i>
+                                <span class="like-count">{{ memory.likes.count }}</span>
+                            </button>
+
+                            <button class="action-btn comment-btn" onclick="toggleComments({{ memory.id }})">
+                                <i class="fas fa-comment"></i>
+                                <span class="comment-count">{{ memory.comments.count }}</span>
+                            </button>
+
+                            <button class="action-btn share-btn" onclick="shareMemory({{ memory.id }})">
+                                <i class="fas fa-share"></i>
+                            </button>
+
+                            {% if user == memory.author or user.is_staff %}
+                            <div class="memory-moderation">
+                                <a href="{% url 'fan_memories:edit_memory' memory.id %}" class="action-btn edit-btn">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'fan_memories:delete_memory' memory.id %}" class="action-btn delete-btn" 
+                                   onclick="return confirm('Are you sure you want to delete this memory?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Comments Section -->
+                    <div id="comments-{{ memory.id }}" class="comments-section" style="display: none;">
+                        {% for comment in memory.comments.all %}
+                        <div class="comment-item">
+                            <div class="comment-user">
+                                <div class="user-avatar small">
+                                    {% if comment.user.profile.avatar %}
+                                        <img src="{{ comment.user.profile.avatar.url }}" alt="{{ comment.user.username }}">
+                                    {% else %}
+                                        <div class="default-avatar">{{ comment.user.username|first|upper }}</div>
+                                    {% endif %}
+                                </div>
+                                <strong>{{ comment.user.username }}</strong>
+                            </div>
+                            <p class="comment-text">{{ comment.content }}</p>
+                            <span class="comment-date">{{ comment.created_at|timesince }} ago</span>
+                        </div>
+                        {% endfor %}
+                        
+                        {% if user.is_authenticated %}
+                        <div class="add-comment">
+                            <form method="post" action="{% url 'fan_memories:add_comment' memory.id %}" class="comment-form">
+                                {% csrf_token %}
+                                <textarea name="content" placeholder="Add a comment..." rows="2" required></textarea>
+                                <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="pagination-link">First</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="pagination-link">Previous</a>
+        {% endif %}
+
+        <span class="pagination-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="pagination-link">Next</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}" class="pagination-link">Last</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" class="modal">
+    <span class="close">&times;</span>
+    <img class="modal-content" id="modalImage">
+    <div id="modalCaption"></div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Character count for memory content
+    const contentTextarea = document.getElementById('id_content');
+    const charCount = document.getElementById('charCount');
+    
+    if (contentTextarea && charCount) {
+        contentTextarea.addEventListener('input', function() {
+            charCount.textContent = this.value.length;
+        });
+    }
+
+    // Like functionality
+    const likeButtons = document.querySelectorAll('.like-btn');
+    likeButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const memoryId = this.getAttribute('data-memory-id');
+            likeMemory(memoryId, this);
+        });
+    });
+});
+
+function toggleMemoryForm() {
+    const form = document.getElementById('memoryForm');
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+function toggleComments(memoryId) {
+    const commentsSection = document.getElementById('comments-' + memoryId);
+    commentsSection.style.display = commentsSection.style.display === 'none' ? 'block' : 'none';
+}
+
+function shareMemory(memoryId) {
+    const url = window.location.origin + '/memories/' + memoryId + '/';
+    navigator.clipboard.writeText(url).then(function() {
+        alert('Memory link copied to clipboard!');
+    });
+}
+
+function openImageModal(img) {
+    const modal = document.getElementById("imageModal");
+    const modalImg = document.getElementById("modalImage");
+    const caption = document.getElementById("modalCaption");
+    
+    modal.style.display = "block";
+    modalImg.src = img.src;
+    caption.innerHTML = img.alt;
+}
+
+function likeMemory(memoryId, button) {
+    fetch(`/memories/${memoryId}/like/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.liked) {
+            button.classList.add('liked');
+            button.querySelector('.like-count').textContent = data.likes_count;
+        } else {
+            button.classList.remove('liked');
+            button.querySelector('.like-count').textContent = data.likes_count;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+
+// Close modal when clicking X
+document.querySelector('.close').addEventListener('click', function() {
+    document.getElementById('imageModal').style.display = 'none';
+});
+
+// Close modal when clicking outside
+window.addEventListener('click', function(event) {
+    const modal = document.getElementById('imageModal');
+    if (event.target === modal) {
+        modal.style.display = 'none';
+    }
+});
+</script>
+
+<style>
+.memories-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.memories-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem 2rem;
+    border-radius: 15px;
+}
+
+.memories-header h1 {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto 2rem;
+}
+
+.add-memory-section {
+    margin-top: 1rem;
+}
+
+.memory-form-container {
+    background: #f8f9fa;
+    padding: 2rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    border: 1px solid #dee2e6;
+}
+
+.memory-form-container h3 {
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.25);
+}
+
+.character-count {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 0.25rem;
+}
+
+.form-text {
+    font-size: 0.8rem;
+    color: #666;
+    margin-top: 0.25rem;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.auth-prompt {
+    background: #f8f9fa;
+    padding: 2rem;
+    border-radius: 10px;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-content i {
+    font-size: 3rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.memories-filters {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.filter-section h4 {
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-group label {
+    font-weight: bold;
+    color: #333;
+}
+
+.search-group {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.search-input {
+    flex: 1;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+}
+
+.search-btn {
+    padding: 0.75rem 1rem;
+    background: #667eea;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.memories-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-icon {
+    font-size: 2rem;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #667eea;
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.section-title {
+    font-size: 2rem;
+    margin: 3rem 0 2rem 0;
+    color: #333;
+    text-align: center;
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    display: block;
+    width: 100px;
+    height: 3px;
+    background: #667eea;
+    margin: 0.5rem auto;
+    border-radius: 2px;
+}
+
+.featured-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.featured-memory-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+}
+
+.featured-memory-card:hover {
+    transform: translateY(-5px);
+}
+
+.memory-image {
+    position: relative;
+    height: 200px;
+    overflow: hidden;
+}
+
+.memory-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.featured-memory-card:hover .memory-image img {
+    transform: scale(1.05);
+}
+
+.featured-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: #ff6b6b;
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.memory-content {
+    padding: 1.5rem;
+}
+
+.memory-meta {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+}
+
+.memory-category, .memory-importance {
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: bold;
+}
+
+.memory-category.goal { background: #e3f2fd; color: #1976d2; }
+.memory-category.match { background: #f3e5f5; color: #7b1fa2; }
+.memory-category.trophy { background: #e8f5e8; color: #388e3c; }
+.memory-category.personal { background: #fff3e0; color: #f57c00; }
+.memory-category.meeting { background: #fce4ec; color: #c2185b; }
+.memory-category.inspiration { background: #f3e5f5; color: #7b1fa2; }
+.memory-category.other { background: #f5f5f5; color: #616161; }
+
+.memory-importance.life_changing { background: #ff6b6b; color: white; }
+.memory-importance.high { background: #4ecdc4; color: white; }
+.memory-importance.medium { background: #45b7d1; color: white; }
+.memory-importance.low { background: #96ceb4; color: white; }
+
+.memory-title {
+    font-size: 1.25rem;
+    margin: 0 0 1rem 0;
+    color: #333;
+    line-height: 1.4;
+}
+
+.memory-excerpt {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.memory-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+}
+
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.user-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.default-avatar {
+    width: 100%;
+    height: 100%;
+    background: #667eea;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.user-avatar.small {
+    width: 25px;
+    height: 25px;
+}
+
+.username {
+    font-weight: 500;
+    color: #333;
+}
+
+.memory-stats {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.memories-grid {
+    display: grid;
+    gap: 2rem;
+}
+
+.memory-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    border: 1px solid #e9ecef;
+    transition: all 0.3s ease;
+}
+
+.memory-card:hover {
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.memory-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.user-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.memory-date {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.memory-event-date {
+    background: #f8f9fa;
+    padding: 0.5rem;
+    border-radius: 5px;
+    margin: 0.5rem 0;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.memory-text {
+    color: #555;
+    line-height: 1.6;
+    margin: 1rem 0;
+}
+
+.memory-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 1rem 0;
+}
+
+.tag {
+    background: #e9ecef;
+    color: #495057;
+    padding: 0.25rem 0.75rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+}
+
+.memory-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.action-btn:hover {
+    background: #f8f9fa;
+    color: #333;
+}
+
+.like-btn.liked {
+    color: #e74c3c;
+}
+
+.comments-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e9ecef;
+}
+
+.comment-item {
+    background: #f8f9fa;
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.comment-user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.comment-text {
+    color: #555;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.4;
+}
+
+.comment-date {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.add-comment {
+    margin-top: 1rem;
+}
+
+.add-comment textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    margin-bottom: 0.5rem;
+    resize: vertical;
+}
+
+.no-memories {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #666;
+}
+
+.no-memories i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: #667eea;
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 3rem;
+}
+
+.pagination-link {
+    padding: 0.75rem 1.5rem;
+    background: #667eea;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: background 0.3s ease;
+}
+
+.pagination-link:hover {
+    background: #5a6fd8;
+    color: white;
+}
+
+.pagination-info {
+    color: #666;
+    font-weight: 500;
+}
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.9);
+}
+
+.modal-content {
+    display: block;
+    margin: auto;
+    max-width: 90%;
+    max-height: 90%;
+    margin-top: 2%;
+}
+
+.close {
+    position: absolute;
+    top: 15px;
+    right: 35px;
+    color: #f1f1f1;
+    font-size: 40px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: #bbb;
+}
+
+#modalCaption {
+    text-align: center;
+    color: #ccc;
+    padding: 10px 0;
+    height: 150px;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #5a6fd8;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 768px) {
+    .memories-container {
+        padding: 10px;
+    }
+    
+    .memories-header h1 {
+        font-size: 2rem;
+    }
+    
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+    
+    .memory-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .memories-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .featured-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

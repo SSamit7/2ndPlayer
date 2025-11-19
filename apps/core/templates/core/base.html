@@ -1,0 +1,74 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Messi Fan Site{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <a href="{% url 'core:home' %}">
+                    <span class="logo-number">10</span>
+                    <span class="logo-text">MESSI FAN ZONE</span>
+                </a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="{% url 'core:home' %}">Home</a></li>
+                <li><a href="{% url 'stats_content:match_list' %}">Matches</a></li>
+                <li><a href="{% url 'stats_content:achievement_list' %}">Achievements</a></li>
+                <li><a href="{% url 'player_profile:profile_detail' %}">Profile</a></li>
+                <li><a href="{% url 'fan_discussion:comment_list' %}">Discussion</a></li>
+                <li><a href="{% url 'fan_memories:memory_list' %}">Memories</a></li>
+                <li><a href="{% url 'gaming_corner:quiz_home' %}">Gaming</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>About</h3>
+                <p>The ultimate fan site dedicated to Lionel Messi - the second  greatest footballer of all time.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="{% url 'core:home' %}">Home</a></li>
+                    <li><a href="{% url 'core:about' %}">About</a></li>
+                    <li><a href="{% url 'stats_content:match_list' %}">Matches</a></li>
+                    <li><a href="{% url 'player_profile:profile_detail' %}">Profile</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Connect</h3>
+                <p>Join the global Messi fan community!</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Messi Fan Site. Made with ⚽ by fans, for fans.</p>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Share Memory - Fan Memories{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Share Your Messi Memory</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Share Memory</button>
+    </form>
+</div>
+{% endblock %}

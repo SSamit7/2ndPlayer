@@ -1,0 +1,95 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Fan Discussion - Messi Fan Site{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Fan Discussion</h1>
+        <p>Share your thoughts and connect with fellow Messi fans</p>
+    </div>
+
+    <div class="comment-form-section">
+        <h2>Share Your Thoughts</h2>
+        <form method="post" class="comment-form">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn-primary">Post Comment</button>
+        </form>
+    </div>
+
+    <div class="comments-section">
+        <h2>Latest Comments ({{ page_obj.paginator.count }})</h2>
+        
+        {% for comment in page_obj %}
+        <div class="comment-block">
+            <div class="comment-header">
+                <span class="comment-author">{{ comment.author }}</span>
+                <span class="comment-date">{{ comment.created_at|timesince }} ago</span>
+            </div>
+            
+            <div class="comment-content">
+                {{ comment.content|linebreaks }}
+            </div>
+            
+            <div class="comment-actions">
+                <a href="{% url 'fan_discussion:like_comment' comment.id %}" class="comment-like">
+                    ❤️ {{ comment.likes }}
+                </a>
+                <button class="comment-reply-btn" onclick="toggleReplyForm({{ comment.id }})">
+                    💬 Reply
+                </button>
+            </div>
+
+            <div id="reply-form-{{ comment.id }}" class="reply-form-container" style="display: none;">
+                <form method="post" action="{% url 'fan_discussion:add_reply' comment.id %}" class="reply-form">
+                    {% csrf_token %}
+                    <input type="text" name="author" placeholder="Your name" class="form-input" required>
+                    <textarea name="content" placeholder="Write a reply..." class="form-textarea" rows="2" required></textarea>
+                    <button type="submit" class="btn-secondary btn-small">Post Reply</button>
+                </form>
+            </div>
+
+            {% if comment.replies.all %}
+            <div class="replies-section">
+                {% for reply in comment.replies.all %}
+                <div class="reply-item">
+                    <div class="reply-header">
+                        <span class="reply-author">{{ reply.author }}</span>
+                        <span class="reply-date">{{ reply.created_at|timesince }} ago</span>
+                    </div>
+                    <div class="reply-content">{{ reply.content }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        {% empty %}
+        <p class="no-content">No comments yet. Be the first to share your thoughts!</p>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="pagination-link">Previous</a>
+        {% endif %}
+        
+        <span class="pagination-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="pagination-link">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function toggleReplyForm(commentId) {
+    const form = document.getElementById('reply-form-' + commentId);
+    form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+</script>
+{% endblock %}

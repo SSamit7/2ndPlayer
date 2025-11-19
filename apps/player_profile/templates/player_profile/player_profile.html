@@ -1,0 +1,98 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Player Profile - Messi Fan Site{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if profile %}
+    <div class="profile-header">
+        <div class="profile-image-container">
+            {% if profile.profile_image %}
+            <img src="{{ profile.profile_image.url }}" alt="{{ profile.full_name }}" class="profile-image">
+            {% else %}
+            <div class="profile-placeholder">
+                <span class="profile-number">{{ profile.shirt_number }}</span>
+            </div>
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <h1 class="profile-name">{{ profile.full_name }}</h1>
+            <div class="profile-details">
+                <div class="detail-item">
+                    <span class="detail-label">Born:</span>
+                    <span class="detail-value">{{ profile.birth_date|date:"F d, Y" }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Birthplace:</span>
+                    <span class="detail-value">{{ profile.birth_place }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Nationality:</span>
+                    <span class="detail-value">{{ profile.nationality }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Height:</span>
+                    <span class="detail-value">{{ profile.height }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Position:</span>
+                    <span class="detail-value">{{ profile.position }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Current Club:</span>
+                    <span class="detail-value">{{ profile.current_club }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="bio-section">
+        <h2>Biography</h2>
+        <div class="bio-content">
+            {{ profile.biography|linebreaks }}
+        </div>
+    </section>
+    {% else %}
+    <p class="no-content">Profile information not available yet.</p>
+    {% endif %}
+
+    {% if quotes %}
+    <section class="quotes-section">
+        <h2>Memorable Quotes</h2>
+        <div class="quotes-container">
+            {% for quote in quotes %}
+            <blockquote class="quote-card">
+                <p class="quote-text">"{{ quote.text }}"</p>
+                <footer class="quote-footer">
+                    <cite>— {{ quote.author }}</cite>
+                    {% if quote.context %}
+                    <span class="quote-context">{{ quote.context }}</span>
+                    {% endif %}
+                </footer>
+            </blockquote>
+            {% endfor %}
+        </div>
+        <a href="{% url 'player_profile:quotes' %}" class="btn-secondary">View All Quotes</a>
+    </section>
+    {% endif %}
+
+    {% if timeline %}
+    <section class="timeline-preview">
+        <h2>Career Timeline</h2>
+        <div class="timeline-container">
+            {% for event in timeline|slice:":5" %}
+            <div class="timeline-item">
+                <div class="timeline-marker"></div>
+                <div class="timeline-content">
+                    <span class="timeline-year">{{ event.date.year }}</span>
+                    <h3>{{ event.title }}</h3>
+                    <p>{{ event.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <a href="{% url 'player_profile:timeline' %}" class="btn-secondary">View Full Timeline</a>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

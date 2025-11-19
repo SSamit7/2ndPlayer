@@ -1,0 +1,77 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Fan Memories - Messi Fan Site{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <h1>Fan Memories</h1>
+        <p>Share and relive unforgettable Messi moments</p>
+    </div>
+
+    {% if featured %}
+    <section class="featured-memories">
+        <h2>Featured Stories</h2>
+        <div class="featured-grid">
+            {% for memory in featured %}
+            <div class="featured-memory-card">
+                {% if memory.image %}
+                <img src="{{ memory.image.url }}" alt="{{ memory.title }}">
+                {% endif %}
+                <div class="featured-memory-content">
+                    <h3>{{ memory.title }}</h3>
+                    <p class="memory-author">by {{ memory.author }}</p>
+                    <p class="memory-excerpt">{{ memory.story|truncatewords:30 }}</p>
+                    <a href="{% url 'fan_memories:memory_detail' memory.pk %}" class="btn-secondary">Read More</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="all-memories">
+        <h2>All Memories</h2>
+        <div class="memory-grid">
+            {% for memory in page_obj %}
+            <div class="memory-card">
+                {% if memory.image %}
+                <div class="memory-image">
+                    <img src="{{ memory.image.url }}" alt="{{ memory.title }}">
+                </div>
+                {% endif %}
+                <div class="memory-card-content">
+                    <h3>{{ memory.title }}</h3>
+                    <p class="memory-meta">
+                        <span class="memory-author">{{ memory.author }}</span>
+                        {% if memory.location %}
+                        <span class="memory-location">📍 {{ memory.location }}</span>
+                        {% endif %}
+                    </p>
+                    <p class="memory-preview">{{ memory.story|truncatewords:20 }}</p>
+                    <a href="{% url 'fan_memories:memory_detail' memory.pk %}" class="read-more">Read Full Story →</a>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-content">No memories shared yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    {% if page_obj.has_other_pages %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" class="pagination-link">Previous</a>
+        {% endif %}
+        
+        <span class="pagination-info">
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+        
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" class="pagination-link">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block title %}Home - Messi Fan Site{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">LIONEL MESSI</h1>
+        <p class="hero-subtitle">The Second Greatest of All Time</p>
+        <div class="hero-stats">
+            <div class="stat-box">
+                <span class="stat-number">8</span>
+                <span class="stat-label">Ballon d'Or</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number">800+</span>
+                <span class="stat-label">Goals</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-number">40+</span>
+                <span class="stat-label">Trophies</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="container">
+        <h2 class="section-title">Recent Matches</h2>
+        <div class="card-grid">
+            {% for match in recent_matches %}
+            <div class="match-card">
+                <div class="match-date">{{ match.date|date:"d M Y" }}</div>
+                <div class="match-teams">
+                    <span class="team">{{ match.team }}</span>
+                    <span class="score">{{ match.goals_scored }} - {{ match.goals_conceded }}</span>
+                    <span class="team">{{ match.opponent }}</span>
+                </div>
+                <div class="match-competition">{{ match.competition }}</div>
+                {% if match.goals > 0 %}
+                <div class="match-highlight">⚽ {{ match.goals }} goal{{ match.goals|pluralize }}</div>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="no-content">No recent matches available.</p>
+            {% endfor %}
+        </div>
+        <a href="{% url 'stats_content:match_list' %}" class="btn-primary">View All Matches</a>
+    </div>
+</section>
+
+<section class="content-section alternate">
+    <div class="container">
+        <h2 class="section-title">Latest Achievements</h2>
+        <div class="achievement-list">
+            {% for achievement in recent_achievements %}
+            <div class="achievement-item">
+                <div class="achievement-icon">🏆</div>
+                <div class="achievement-details">
+                    <h3>{{ achievement.title }}</h3>
+                    <p>{{ achievement.description }}</p>
+                    <span class="achievement-date">{{ achievement.date|date:"F Y" }}</span>
+                </div>
+            </div>
+            {% empty %}
+            <p class="no-content">No achievements yet.</p>
+            {% endfor %}
+        </div>
+        <a href="{% url 'stats_content:achievement_list' %}" class="btn-primary">View All Achievements</a>
+    </div>
+</section>
+
+<section class="content-section">
+    <div class="container">
+        <h2 class="section-title">Fan Discussion</h2>
+        <div class="comment-preview">
+            {% for comment in recent_comments %}
+            <div class="comment-item">
+                <div class="comment-author">{{ comment.author }}</div>
+                <p class="comment-text">{{ comment.content|truncatewords:20 }}</p>
+                <span class="comment-time">{{ comment.created_at|timesince }} ago</span>
+            </div>
+            {% empty %}
+            <p class="no-content">No comments yet. Be the first to share your thoughts!</p>
+            {% endfor %}
+        </div>
+        <a href="{% url 'fan_discussion:comment_list' %}" class="btn-primary">Join Discussion</a>
+    </div>
+</section>
+{% endblock %}
